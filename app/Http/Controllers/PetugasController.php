@@ -44,10 +44,11 @@ class PetugasController extends Controller
 
         if ($request->filled('search')) {
             $search = '%' . $request->input('search') . '%';
-            $query->where(function ($q) use ($search) {
-                $q->where('nama', 'ilike', $search)
-                  ->orWhere('nik', 'ilike', $search)
-                  ->orWhere('telepon', 'ilike', $search);
+            $likeOp = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function ($q) use ($search, $likeOp) {
+                $q->where('nama', $likeOp, $search)
+                  ->orWhere('nik', $likeOp, $search)
+                  ->orWhere('telepon', $likeOp, $search);
             });
         }
 
